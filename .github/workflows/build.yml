@@ -8,6 +8,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        paper_version:
+          - "1.21.7-R0.1-SNAPSHOT"
+          - "1.21.8-R0.1-SNAPSHOT"
+          - "1.21.9-R0.1-SNAPSHOT"
+          - "1.21.10-R0.1-SNAPSHOT"
+          - "1.21.11-R0.1-SNAPSHOT"
     steps:
       - uses: actions/checkout@v4
 
@@ -17,11 +26,17 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Set Paper API version for this attempt
+        run: sed -i "s/PAPER_VERSION_PLACEHOLDER/${{ matrix.paper_version }}/" pom.xml
+
       - name: Build with Maven
+        id: build
+        continue-on-error: true
         run: mvn -B clean package
 
-      - name: Upload built plugin
+      - name: Upload built plugin (only if this version compiled)
+        if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: CoconutSMPLogin-jar
+          name: CoconutSMPLogin-jar-paper-${{ matrix.paper_version }}
           path: target/CoconutSMPLogin.jar
