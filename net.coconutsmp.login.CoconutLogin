@@ -1,0 +1,5 @@
+name: CoconutSMPLogin
+version: 1.0.0
+main: net.coconutsmp.login.CoconutLogin
+api-version: '1.21'
+author: CoconutSMP
